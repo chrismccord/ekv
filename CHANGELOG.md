@@ -1,3 +1,14 @@
+## 0.4.10 (2026-12-10)
+- Fix live prefix scans, key listings, and live counts (`EKV.scan/2`,
+  `EKV.scan_many/2`, `EKV.keys/2`, `EKV.__scan_page__/4`, `EKV.__keys_page__/4`,
+  `EKV.Store.scan_prefix/3`, `EKV.Store.scan_prefix_keys/3`, and
+  `EKV.Store.count_live/2`) to filter tombstones with `deleted_at IS NULL`
+  instead of `deleted_at IS NULL OR deleted_at > ?`. Previously, a concurrent
+  delete or a replicated delete with ahead clock skew could return a tombstone
+  row with `value = NULL` and crash `decode_scan_row/1` in
+  `:erlang.binary_to_term(nil)`, or surface deleted keys in `keys/2` and
+  `count_live/2`.
+
 ## 0.4.9 (2026-11-19)
 - Add `EKV.scan_many/2` and `EKV.get_many/2`: read several prefixes or keys
   in one dirty NIF call, with the same results, ordering, tombstone and
